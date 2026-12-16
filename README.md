@@ -2,6 +2,10 @@
 
 **NexaDesk** is a modern, full-featured IT support & ticket management platform built with **Python** and **Django**. It streamlines issue tracking, team collaboration, knowledge base management, and customer support from one unified web interface.
 
+**Live Website:** https://nexadesk-exl3.onrender.com  
+**Admin Panel:** https://nexadesk-exl3.onrender.com/admin/  
+*(Demo credentials: username `admin`, password `Pa33w0rd` — free Render tier may take ~30–60s to wake up after inactivity.)*
+
 ---
 
 ## Features
@@ -54,14 +58,15 @@ Open your browser at **http://127.0.0.1:8080/**.
 
 ## Key URLs & Demo Credentials
 
-| Section | URL |
-|---|---|
-| Public Support Portal | http://127.0.0.1:8080/ |
-| NexaDesk Login | http://127.0.0.1:8080/login/ |
-| Staff Dashboard | http://127.0.0.1:8080/dashboard/ |
-| Kanban Board | http://127.0.0.1:8080/kanban/ |
-| Knowledge Base | http://127.0.0.1:8080/kb/ |
-| Django Admin Panel | http://127.0.0.1:8080/admin/ |
+| Section | Live URL | Local URL |
+|---|---|---|
+| Public Support Portal | https://nexadesk-exl3.onrender.com/ | http://127.0.0.1:8080/ |
+| NexaDesk Login | https://nexadesk-exl3.onrender.com/login/ | http://127.0.0.1:8080/login/ |
+| Staff Dashboard | https://nexadesk-exl3.onrender.com/dashboard/ | http://127.0.0.1:8080/dashboard/ |
+| All Tickets | https://nexadesk-exl3.onrender.com/tickets/ | http://127.0.0.1:8080/tickets/ |
+| Kanban Board | https://nexadesk-exl3.onrender.com/kanban/ | http://127.0.0.1:8080/kanban/ |
+| Knowledge Base | https://nexadesk-exl3.onrender.com/kb/ | http://127.0.0.1:8080/kb/ |
+| Django Admin Panel | https://nexadesk-exl3.onrender.com/admin/ | http://127.0.0.1:8080/admin/ |
 
 ### Demo Accounts (Password: `Pa33w0rd`)
 - **Admin (Superuser):** `admin`
