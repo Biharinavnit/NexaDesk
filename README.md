@@ -113,7 +113,16 @@ docker compose up
 
 ---
 
-## Author & License
+## Credits, Changes & License
+
+Based on the open-source [django-helpdesk](https://github.com/django-helpdesk/django-helpdesk) project.
+
+### Key Changes in NexaDesk
+- **UI Rebranding:** Rebranded templates, page titles, navigation, footer attribution, and demo fixtures to **NexaDesk**.
+- **Render Deployment:** Configured production deployment on Render (`demodesk/render.yaml`, `demodesk/build.sh`, `demodesk/config/settings_render.py` with Gunicorn + WhiteNoise) and tracked `timeline3` vendor assets for static collection.
+- **SLA Tracking & Overdue Filter:** Added priority-based automatic SLA due dates (`HELPDESK_SLA_BY_PRIORITY`), **Overdue** status badges across ticket views, and a one-click Overdue filter.
+- **Agent Performance Report:** Added per-agent resolved ticket counts, open/overdue counts, resolution rate, and average resolution time reporting (`/reports/agentperformance/`).
+- **Security Cleanup:** Removed hardcoded admin passwords from documentation and added `NEXADESK_ADMIN_PASSWORD` environment variable support.
 
 - **Maintainer:** Navnit Bihari ([GitHub](https://github.com/Biharinavnit/NexaDesk))
 - **License:** BSD 3-Clause — see [LICENSE](LICENSE) and [LICENSE.3RDPARTY](LICENSE.3RDPARTY) for details.
