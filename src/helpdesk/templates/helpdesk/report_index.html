@@ -33,6 +33,13 @@
             {% url 'helpdesk:run_report' report='userqueue' as user_queue_url %}
             {% url 'helpdesk:run_report' report='userstatus' as user_status_url %}
             {% url 'helpdesk:run_report' report='usermonth' as user_month_url %}
+            {% url 'helpdesk:run_report' report='agentperformance' as agent_perf_url %}
+            <li>
+              <a class="dropdown-item"
+                 href='{{ agent_perf_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+                {% translate "Agent Performance" %}
+              </a>
+            </li>
             <li>
               <a class="dropdown-item"
                  href='{{ user_priority_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
@@ -246,6 +253,53 @@
                   {% empty %}
                     <tr>
                       <td colspan='6'>{% translate "There are no unassigned tickets." %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      {# Agent Performance summary card #}
+      <div class="col">
+        <div class="card mb-3">
+          <div class="card-header d-flex align-items-center justify-content-between bg-transparent">
+            <span class="fw-semibold">{% translate "Agent Performance" %}</span>
+            <a class="small" href="{% url 'helpdesk:run_report' report='agentperformance' %}">
+              {% translate "Full Report" %} <i class="fas fa-chevron-right small"></i>
+            </a>
+          </div>
+          <div class="card-body px-0 pt-0">
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead class="text-uppercase small">
+                  <tr>
+                    <th class="fw-medium"><span class="text-body-secondary">{% translate "Agent" %}</span></th>
+                    <th class="fw-medium"><span class="text-body-secondary">{% translate "Resolved" %}</span></th>
+                    <th class="fw-medium"><span class="text-body-secondary">{% translate "Open" %}</span></th>
+                    <th class="fw-medium"><span class="text-body-secondary">{% translate "Overdue" %}</span></th>
+                    <th class="fw-medium"><span class="text-body-secondary">{% translate "Avg Resolution" %}</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in agent_performance %}
+                    <tr>
+                      <td>{{ row.agent }}</td>
+                      <td>{{ row.resolved }}</td>
+                      <td class="text-body-secondary">{{ row.open }}</td>
+                      <td>
+                        {% if row.overdue %}
+                          <span class="badge text-bg-danger">{{ row.overdue }}</span>
+                        {% else %}
+                          0
+                        {% endif %}
+                      </td>
+                      <td class="text-body-secondary small">{{ row.avg_resolution }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr>
+                      <td colspan="5" class="text-body-secondary">{% translate "No agent data available." %}</td>
                     </tr>
                   {% endfor %}
                 </tbody>

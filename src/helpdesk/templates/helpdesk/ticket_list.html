@@ -187,6 +187,16 @@
       </div>
     {% endif %}
   </div>
+  {# Quick Overdue Toggle #}
+  {% if overdue_only %}
+    <a class="btn btn-danger" id="overdue-filter-btn" href="{% url 'helpdesk:list' %}">
+      <i class="fa-solid fa-clock me-1"></i>{% translate "Overdue Only" %}
+    </a>
+  {% else %}
+    <a class="btn bg-body-tertiary border" id="overdue-filter-btn" href="{% url 'helpdesk:list' %}?overdue=1">
+      <i class="fa-solid fa-clock me-1 text-danger"></i>{% translate "Overdue" %}
+    </a>
+  {% endif %}
   {# Filters Offcanvas #}
   <a class="btn bg-body-tertiary border"
      id="advanced-filters"
@@ -208,6 +218,7 @@
         <ul class="list-unstyled vstack gap-3">
           <li>{% include "helpdesk/filters/sorting.html" %}</li>
           <li>{% include "helpdesk/filters/status.html" %}</li>
+          <li>{% include "helpdesk/filters/overdue.html" %}</li>
           <li>{% include "helpdesk/filters/priority.html" %}</li>
           <li>{% include "helpdesk/filters/owner.html" %}</li>
           <li>{% include "helpdesk/filters/queue.html" %}</li>
@@ -353,6 +364,14 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function isOverdueRow(row) {
+      if (!row.due_date) {
+        return false;
+      }
+      const isOpen = row.status_badge_class === 'danger' || row.status_badge_class === 'warning';
+      return isOpen && new Date(row.due_date) < new Date();
+    }
+
 
     $(document).ready(function() {
       // Ticket DataTable Initialization
@@ -387,6 +406,7 @@
           topStart: [
             $("#actions-dropdown"),
             $("#advanced-filters"),
+            $("#overdue-filter-btn"),
             $("#queries"),
           ],
           topEnd: {
@@ -423,9 +443,12 @@
             data: "ticket",
             render: function(data, type, row, meta) {
               if (type === 'display') {
+                const overdueBadge = isOverdueRow(row)
+                  ? ' <span class="badge text-bg-danger ms-1">{% translate "Overdue" %}</span>'
+                  : '';
                 data = '<div class="tickettitle"><a href="' + get_url(row) + '">' +
                   row.id + '. ' +
-                  htmlEntities(row.title) + '</a></div>';
+                  htmlEntities(row.title) + '</a>' + overdueBadge + '</div>';
               }
               return data
             }
@@ -453,7 +476,13 @@
             render: buildDateRenderer('calendar')
           }, {
             data: "due_date",
-            render: buildDateRenderer('calendar'),
+            render: function(data, type, row, meta) {
+              const formatted = buildDateRenderer('calendar')(data, type, row, meta);
+              if (type === 'display' && isOverdueRow(row)) {
+                return formatted + ' <span class="badge text-bg-danger ms-1">{% translate "Overdue" %}</span>';
+              }
+              return formatted;
+            },
             "visible": false
           }, {
             data: "assigned_to",

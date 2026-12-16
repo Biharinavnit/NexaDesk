@@ -131,6 +131,9 @@
                   {% endif %}
                   {% if ticket.due_date %}
                     <small class="text-body-secondary">· {{ ticket.due_date|date:"M j, Y" }}</small>
+                    {% if ticket.is_overdue %}
+                      <span class="badge text-danger-emphasis bg-danger-subtle border border-danger-subtle ms-2">{% translate "Overdue" %}</span>
+                    {% endif %}
                   {% endif %}
                 </div>
               </div>

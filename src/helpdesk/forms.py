@@ -24,6 +24,7 @@ from helpdesk import settings as helpdesk_settings
 from helpdesk.lib import (
     convert_value,
     get_assignable_users,
+    get_sla_due_date,
     process_attachments,
     safe_template_context,
 )
@@ -397,6 +398,10 @@ class AbstractTicketForm(CustomFieldMixin, forms.Form):
 
     def __init__(self, kbcategory=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if "due_date" in self.fields and get_sla_due_date(3) is not None:
+            self.fields["due_date"].help_text = _(
+                "Optional. Leave blank to auto-calculate SLA due date from priority."
+            )
         if helpdesk_settings.HELPDESK_KB_ENABLED and kbcategory:
             self.fields["kbitem"] = forms.ChoiceField(
                 widget=forms.Select(attrs={"class": "form-control"}),
@@ -435,20 +440,32 @@ class AbstractTicketForm(CustomFieldMixin, forms.Form):
         if "kbitem" in self.cleaned_data:
             kbitem = KBItem.objects.get(id=int(self.cleaned_data["kbitem"]))
 
+        created = timezone.now()
+        priority = self.cleaned_data.get(
+            "priority", getattr(settings, "HELPDESK_PUBLIC_TICKET_PRIORITY", "3")
+        )
+        due_date = (
+            self.cleaned_data.get(
+                "due_date", getattr(settings, "HELPDESK_PUBLIC_TICKET_DUE_DATE", None)
+            )
+            or None
+        )
+        if due_date is None and not (
+            "due_date" not in self.cleaned_data
+            and hasattr(settings, "HELPDESK_PUBLIC_TICKET_DUE_DATE")
+            and getattr(settings, "HELPDESK_PUBLIC_TICKET_DUE_DATE") is None
+        ):
+            due_date = get_sla_due_date(priority, base_time=created)
+
         ticket = Ticket(
             title=self.cleaned_data["title"],
             submitter_email=self.cleaned_data["submitter_email"],
-            created=timezone.now(),
+            created=created,
             status=Ticket.OPEN_STATUS,
             queue=queue,
             description=self.cleaned_data["body"],
-            priority=self.cleaned_data.get(
-                "priority", getattr(settings, "HELPDESK_PUBLIC_TICKET_PRIORITY", "3")
-            ),
-            due_date=self.cleaned_data.get(
-                "due_date", getattr(settings, "HELPDESK_PUBLIC_TICKET_DUE_DATE", None)
-            )
-            or None,
+            priority=priority,
+            due_date=due_date,
             kbitem=kbitem,
         )
 

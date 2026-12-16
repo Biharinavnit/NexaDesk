@@ -39,6 +39,13 @@
           {% url 'helpdesk:run_report' report='userqueue' as user_queue_url %}
           {% url 'helpdesk:run_report' report='userstatus' as user_status_url %}
           {% url 'helpdesk:run_report' report='usermonth' as user_month_url %}
+          {% url 'helpdesk:run_report' report='agentperformance' as agent_perf_url %}
+          <li>
+            <a class="dropdown-item"
+               href='{{ agent_perf_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+              {% translate "Agent Performance" %}
+            </a>
+          </li>
           <li>
             <a class="dropdown-item"
                href='{{ user_priority_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>

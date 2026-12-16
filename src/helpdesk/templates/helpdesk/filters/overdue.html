@@ -1,0 +1,21 @@
+{% load i18n %}
+
+<div class="d-grid">
+  <button class="btn bg-secondary-subtle text-secondary-emphasis"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#collapseOverdue"
+          aria-expanded="true"
+          aria-controls="collapseOverdue">{% translate "SLA / Overdue" %}</button>
+</div>
+<div class="collapse show my-3" id="collapseOverdue">
+  <div class="form-check">
+    <input class="form-check-input"
+           type="checkbox"
+           name="overdue"
+           value="1"
+           id="overdue-check"
+           {% if overdue_only %}checked{% endif %} />
+    <label class="form-check-label" for="overdue-check">{% translate "Overdue only (past SLA due date)" %}</label>
+  </div>
+</div>

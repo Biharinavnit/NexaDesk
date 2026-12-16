@@ -10,6 +10,7 @@ The command builds on top of the demo.json fixture (admin user, the first two
 queues and knowledge base items), which must be loaded first, or use --reset.
 """
 
+import os
 import random
 from datetime import timedelta
 
@@ -89,7 +90,11 @@ class Command(BaseCommand):
                 "'manage.py loaddata emailtemplate.json demo.json' first, "
                 "or use --reset."
             )
+        admin_password_override = os.getenv("NEXADESK_ADMIN_PASSWORD")
         if User.objects.filter(username=content.STAFF[0][0]).exists():
+            if admin_password_override:
+                admin.set_password(admin_password_override)
+                admin.save(update_fields=["password"])
             self.stdout.write(
                 "Demo data is already present, nothing to do. "
                 "Use --reset to generate it again."
@@ -98,6 +103,9 @@ class Command(BaseCommand):
 
         with transaction.atomic():
             DemoData(random.Random(seed), timezone.now(), admin).build()
+            if admin_password_override:
+                admin.set_password(admin_password_override)
+                admin.save(update_fields=["password"])
 
         self.stdout.write(
             self.style.SUCCESS(

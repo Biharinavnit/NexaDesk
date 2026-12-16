@@ -650,6 +650,15 @@ class Ticket(models.Model):
         super().save(*args, **kwargs)
 
     @property
+    def is_overdue(self) -> bool:
+        """Return True when an open ticket is past its SLA due_date."""
+        return bool(
+            self.due_date
+            and self.status in self.OPEN_STATUSES
+            and self.due_date < timezone.now()
+        )
+
+    @property
     def time_spent(self):
         """Return back total time spent on the ticket. This is calculated value
         based on total sum from all FollowUps

@@ -8,12 +8,13 @@ lib.py - Common functions (eg multipart e-mail)
 
 import logging
 import mimetypes
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db.models.query import QuerySet
+from django.utils import timezone
 from django.utils.encoding import smart_str
 
 from helpdesk import settings as helpdesk_settings
@@ -21,6 +22,24 @@ from helpdesk import settings as helpdesk_settings
 logger = logging.getLogger("helpdesk")
 
 User = get_user_model()
+
+
+def get_sla_due_date(priority, base_time=None):
+    """Return an SLA due datetime calculated from priority, or None if unconfigured."""
+    sla_map = getattr(
+        settings,
+        "HELPDESK_SLA_BY_PRIORITY",
+        helpdesk_settings.HELPDESK_SLA_BY_PRIORITY,
+    )
+    if not sla_map:
+        return None
+    try:
+        hours = sla_map.get(int(priority))
+    except (TypeError, ValueError):
+        return None
+    if not hours or hours <= 0:
+        return None
+    return (base_time or timezone.now()) + timedelta(hours=hours)
 
 
 def ticket_template_context(ticket):

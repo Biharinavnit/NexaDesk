@@ -125,6 +125,15 @@ HELPDESK_KANBAN_DEFAULT_RENDER_CLOSED_TICKETS_WEEKS = 6
 
 HELPDESK_TICKETS_TIMELINE_ENABLED = True
 
+# Priority-based SLA due-time targets (in hours) when due_date is not explicitly provided
+HELPDESK_SLA_BY_PRIORITY = {
+    1: 4,    # 1. Critical
+    2: 12,   # 2. High
+    3: 24,   # 3. Normal
+    4: 72,   # 4. Low
+    5: 120,  # 5. Very Low
+}
+
 # Instead of showing the public web portal first,
 # we can instead redirect users straight to the login page.
 HELPDESK_REDIRECT_TO_LOGIN_BY_DEFAULT = False

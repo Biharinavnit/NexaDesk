@@ -93,7 +93,7 @@
                 <tbody>
                     {% for ticket in ticket_list %}
                         <tr class="{{ ticket.get_priority_css_class }}">
-                            <td class="tickettitle"><a class="fw-medium" href="{{ ticket.get_absolute_url }}"><span class="text-body-secondary me-1">#{{ ticket.id }}</span>{{ ticket.title }}</a></td>
+                            <td class="tickettitle"><a class="fw-medium" href="{{ ticket.get_absolute_url }}"><span class="text-body-secondary me-1">#{{ ticket.id }}</span>{{ ticket.title }}</a>{% if ticket.is_overdue %} <span class="badge text-bg-danger ms-1">{% translate "Overdue" %}</span>{% endif %}</td>
                             <td>
                                 {% with klass=ticket.get_priority_badge_class|default:"secondary" %}
                                     <span class="badge rounded-pill text-{{ klass }}-emphasis bg-{{ klass }}-subtle border border-{{ klass }}-subtle">{{ ticket.priority }}</span>

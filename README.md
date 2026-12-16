@@ -4,17 +4,17 @@
 
 **Live Website:** https://nexadesk-exl3.onrender.com  
 **Admin Panel:** https://nexadesk-exl3.onrender.com/admin/  
-*(Demo credentials: username `admin`, password `Pa33w0rd` — free Render tier may take ~30–60s to wake up after inactivity.)*
+*(Free Render tier may take ~30–60s to wake up after inactivity.)*
 
 ---
 
 ## Features
 
-- **Ticket Management:** Create, assign, prioritize, merge, escalate, and track support tickets with file attachments, internal notes, and ticket dependencies.
-- **Staff Dashboard & Kanban Board:** Overview of open, unassigned, and resolved tickets with drag-and-drop Kanban workflow and timeline visualization.
+- **Ticket Management & SLA Tracking:** Create, assign, prioritize, merge, escalate, and track support tickets with priority-based automatic SLA due dates (`HELPDESK_SLA_BY_PRIORITY`), **Overdue** badges, and one-click Overdue filtering.
+- **Staff Dashboard & Kanban Board:** Overview of open, unassigned, and overdue tickets with drag-and-drop Kanban workflow and timeline visualization.
 - **Public Support Portal:** Allow users to submit tickets publicly, check ticket status, and browse support resources.
 - **Knowledge Base (KB):** Organize FAQs and troubleshooting articles into searchable categories.
-- **Saved Queries & Reports:** Filter tickets with custom saved searches and view visual analytics charts.
+- **Saved Queries, Reports & Agent Performance:** Filter tickets with custom saved searches, inspect visual analytics charts, and view **Agent Performance** metrics (resolved tickets, overdue count, resolution rate, and average resolution time).
 - **Email & REST API Integration:** Process incoming/outgoing ticket emails and integrate externally via Django REST Framework endpoints (`/api/auth/`).
 - **Modern UI:** Responsive Bootstrap 5 interface with Light / Dark / Auto theme switcher and multi-language (`i18n`) support.
 
@@ -56,7 +56,7 @@ Open your browser at **http://127.0.0.1:8080/**.
 
 ---
 
-## Key URLs & Demo Credentials
+## Key URLs & Accounts
 
 | Section | Live URL | Local URL |
 |---|---|---|
@@ -66,12 +66,13 @@ Open your browser at **http://127.0.0.1:8080/**.
 | All Tickets | https://nexadesk-exl3.onrender.com/tickets/ | http://127.0.0.1:8080/tickets/ |
 | Kanban Board | https://nexadesk-exl3.onrender.com/kanban/ | http://127.0.0.1:8080/kanban/ |
 | Knowledge Base | https://nexadesk-exl3.onrender.com/kb/ | http://127.0.0.1:8080/kb/ |
+| Reports & Agent Performance | https://nexadesk-exl3.onrender.com/reports/ | http://127.0.0.1:8080/reports/ |
 | Django Admin Panel | https://nexadesk-exl3.onrender.com/admin/ | http://127.0.0.1:8080/admin/ |
 
-### Demo Accounts (Password: `Pa33w0rd`)
-- **Admin (Superuser):** `admin`
-- **Staff Agents:** `alice`, `bruno`, `chloe`, `kenji`
-- **Customer:** `sam`
+### Admin & Demo Accounts
+- **Admin (Superuser):** `admin` — set or rotate via `NEXADESK_ADMIN_PASSWORD` environment variable (in production/Render) or `uv run manage.py changepassword admin` (locally).
+- **Demo Staff Agents:** `alice`, `bruno`, `chloe`, `kenji`
+- **Demo Customer:** `sam`
 
 To reset the demo dataset back to a clean state:
 ```bash

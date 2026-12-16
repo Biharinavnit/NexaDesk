@@ -98,6 +98,7 @@ ALLOWED_FILTER_FIELDS = {
     "kbitem__isnull",
     "created__gte",
     "created__lte",
+    "due_date__lt",
 }
 
 

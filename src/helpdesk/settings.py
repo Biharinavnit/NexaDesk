@@ -598,3 +598,6 @@ HELPDESK_UI_ENABLED = getattr(settings, "HELPDESK_UI_ENABLED", True)
 HELPDESK_ENABLE_FOLLOWUP_COPY = getattr(
     settings, "HELPDESK_ENABLE_FOLLOWUP_COPY", False
 )
+
+# Optional mapping of ticket priority (1..5) to SLA due hours (e.g. {1: 4, 2: 12, ...}).
+HELPDESK_SLA_BY_PRIORITY = getattr(settings, "HELPDESK_SLA_BY_PRIORITY", {})

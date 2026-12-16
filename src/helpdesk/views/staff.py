@@ -1270,6 +1270,7 @@ def ticket_list(request: HttpRequest) -> HttpResponse:
         "sort",
         "sortreverse",
         "kbitem",
+        "overdue",
     }
 
     filters_applied = FILTERS.intersection(request.GET)
@@ -1318,6 +1319,11 @@ def ticket_list(request: HttpRequest) -> HttpResponse:
         date_to = request.GET.get("date_to")
         if date_to:
             query_params["filtering"]["created__lte"] = date_to
+
+        if request.GET.get("overdue") == "1":
+            query_params["filtering"]["due_date__lt"] = timezone.now().isoformat()
+            if "status__in" not in query_params["filtering"]:
+                query_params["filtering"]["status__in"] = list(Ticket.OPEN_STATUSES)
 
         # KEYWORD SEARCHING
         query_params["search_string"] = request.GET.get("q", "")
@@ -1374,6 +1380,7 @@ def ticket_list(request: HttpRequest) -> HttpResponse:
         "from_saved_query": saved_query is not None,
         "saved_query": saved_query,
         "search_message": search_message,
+        "overdue_only": "due_date__lt" in query_params.get("filtering", {}),
         "helpdesk_settings": helpdesk_settings,
     }
 
@@ -1624,6 +1631,87 @@ def rss_list(request):
     return render(request, "helpdesk/rss_list.html", {"queues": queues})
 
 
+def build_agent_performance_stats(tickets) -> tuple[list[dict], dict]:
+    """Compute per-agent ticket counts, overdue totals, and average resolution time."""
+    now = timezone.now()
+    resolved_statuses = {Ticket.RESOLVED_STATUS, Ticket.CLOSED_STATUS}
+    open_statuses = set(Ticket.OPEN_STATUSES)
+    stats_by_agent = {}
+
+    for ticket in tickets:
+        agent_key = ticket.assigned_to_id or 0
+        agent_name = ticket.get_assigned_to
+        if agent_key not in stats_by_agent:
+            stats_by_agent[agent_key] = {
+                "agent": agent_name,
+                "is_unassigned": ticket.assigned_to_id is None,
+                "assigned": 0,
+                "open": 0,
+                "resolved": 0,
+                "overdue": 0,
+                "resolution_seconds": 0.0,
+                "resolution_count": 0,
+            }
+        entry = stats_by_agent[agent_key]
+        entry["assigned"] += 1
+        if ticket.status in open_statuses:
+            entry["open"] += 1
+            if ticket.due_date and ticket.due_date < now:
+                entry["overdue"] += 1
+        if ticket.status in resolved_statuses:
+            entry["resolved"] += 1
+            delta_sec = max(0.0, (ticket.modified - ticket.created).total_seconds())
+            entry["resolution_seconds"] += delta_sec
+            entry["resolution_count"] += 1
+
+    def _format_avg_resolution(total_seconds: float, count: int) -> str:
+        if count <= 0:
+            return "—"
+        avg_hours = (total_seconds / count) / 3600.0
+        if avg_hours >= 24:
+            return _("%(days).1f days") % {"days": avg_hours / 24.0}
+        return _("%(hours).1f hrs") % {"hours": avg_hours}
+
+    rows = []
+    tot_assigned = tot_open = tot_resolved = tot_overdue = tot_res_count = 0
+    tot_res_seconds = 0.0
+    for entry in sorted(
+        stats_by_agent.values(),
+        key=lambda e: (e["is_unassigned"], -e["resolved"], -e["assigned"], e["agent"]),
+    ):
+        rate = (entry["resolved"] / entry["assigned"] * 100.0) if entry["assigned"] else 0.0
+        rows.append(
+            {
+                "agent": entry["agent"],
+                "assigned": entry["assigned"],
+                "open": entry["open"],
+                "resolved": entry["resolved"],
+                "overdue": entry["overdue"],
+                "resolution_rate": f"{rate:.1f}%",
+                "avg_resolution": _format_avg_resolution(
+                    entry["resolution_seconds"], entry["resolution_count"]
+                ),
+            }
+        )
+        tot_assigned += entry["assigned"]
+        tot_open += entry["open"]
+        tot_resolved += entry["resolved"]
+        tot_overdue += entry["overdue"]
+        tot_res_seconds += entry["resolution_seconds"]
+        tot_res_count += entry["resolution_count"]
+
+    overall_rate = (tot_resolved / tot_assigned * 100.0) if tot_assigned else 0.0
+    totals = {
+        "assigned": tot_assigned,
+        "open": tot_open,
+        "resolved": tot_resolved,
+        "overdue": tot_overdue,
+        "resolution_rate": f"{overall_rate:.1f}%",
+        "avg_resolution": _format_avg_resolution(tot_res_seconds, tot_res_count),
+    }
+    return rows, totals
+
+
 @helpdesk_staff_member_required
 def report_index(request: HttpRequest) -> HttpResponse:
     """Index page to generate or explore various kinds of reports based on either
@@ -1658,11 +1746,15 @@ def report_index(request: HttpRequest) -> HttpResponse:
         }
         dash_tickets.append(dash_ticket)
 
+    agent_performance, agent_performance_totals = build_agent_performance_stats(tickets)
+
     ctx = {
         "number_tickets": number_tickets,
         "saved_query": saved_query,
         "basic_ticket_stats": basic_ticket_stats,
         "dash_tickets": dash_tickets,
+        "agent_performance": agent_performance,
+        "agent_performance_totals": agent_performance_totals,
         "customers": customers,
     }
 
@@ -1741,6 +1833,7 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         "userpriority",
         "userqueue",
         "usermonth",
+        "agentperformance",
         "queuemonth",
         "queuestatus",
         "queuepriority",
@@ -1764,6 +1857,75 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
 
     if request.GET.get("saved_query", None):
         Query(report_queryset, query_to_base64(query_params))
+
+    if report == "agentperformance":
+        agent_rows, totals = build_agent_performance_stats(report_queryset)
+        column_headings = [
+            _("Agent"),
+            _("Assigned"),
+            _("Open"),
+            _("Resolved / Closed"),
+            _("Overdue"),
+            _("Resolution Rate"),
+            _("Avg Resolution Time"),
+        ]
+        table = [
+            [
+                row["agent"],
+                row["assigned"],
+                row["open"],
+                row["resolved"],
+                row["overdue"],
+                row["resolution_rate"],
+                row["avg_resolution"],
+            ]
+            for row in agent_rows
+        ]
+        total_data = [
+            _("Total"),
+            str(totals["assigned"]),
+            str(totals["open"]),
+            str(totals["resolved"]),
+            str(totals["overdue"]),
+            totals["resolution_rate"],
+            totals["avg_resolution"],
+        ]
+        chart_data = {
+            "labels": [row["agent"] for row in agent_rows],
+            "datasets": [
+                {
+                    "label": _("Resolved / Closed"),
+                    "data": [row["resolved"] for row in agent_rows],
+                },
+                {
+                    "label": _("Open"),
+                    "data": [row["open"] for row in agent_rows],
+                },
+                {
+                    "label": _("Overdue"),
+                    "data": [row["overdue"] for row in agent_rows],
+                },
+            ],
+            "charttype": "bar",
+            "y_label": _("Number of tickets"),
+        }
+        return render(
+            request,
+            "helpdesk/report_output.html",
+            {
+                "title": _("Agent Performance Report"),
+                "desc": _(
+                    "Resolved tickets, open backlog, SLA overdue count, and average resolution time per agent"
+                ),
+                "charttype": "bar",
+                "headings": column_headings,
+                "data": table,
+                "total_data": total_data,
+                "from_saved_query": saved_query is not None,
+                "saved_query": saved_query,
+                "chart_data": chart_data,
+            },
+        )
 
     # Prepare data
     summarytable = defaultdict(int)

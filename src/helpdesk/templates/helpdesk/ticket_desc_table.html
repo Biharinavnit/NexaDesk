@@ -65,6 +65,9 @@
         <small class="text-uppercase text-body-secondary">{% translate "Due Date" %}</small>
         <p>
           {{ ticket.due_date|date:"DATETIME_FORMAT" }}
+          {% if ticket.is_overdue %}
+            <span class="badge text-bg-danger ms-1">{% translate "Overdue" %}</span>
+          {% endif %}
           {% if ticket.due_date %}
             <a class="link-secondary"
                href="#"
