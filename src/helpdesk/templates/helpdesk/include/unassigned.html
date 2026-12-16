@@ -1,0 +1,187 @@
+{% load i18n humanize %}
+
+<div class="card mb-4" id="unassigned-table">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <div>
+            <i class="fas fa-inbox text-primary me-2"></i>
+            {% translate "Unassigned Tickets" %} <span class="text-body-secondary fw-normal small">{% translate "(pick up a ticket if you start to work on it)" %}</span>
+        </div>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">{{ unassigned_tickets|length }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>
+                            {% if unassigned_tickets_sort %}
+                                {% with current=unassigned_tickets_sort %}
+                                    {% if current == 'id' %}
+                                        <a href="?una_sort=-id&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Ticket" %} <i class="fas fa-sort-up"></i></a>
+                                    {% elif current == '-id' %}
+                                        <a href="?una_sort=id&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Ticket" %} <i class="fas fa-sort-down"></i></a>
+                                    {% else %}
+                                        <a href="?una_sort=id&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Ticket" %} <i class="fas fa-sort"></i></a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% translate "Ticket" %}
+                            {% endif %}
+                        </th>
+                        <th>
+                            {% if unassigned_tickets_sort %}
+                                {% with current=unassigned_tickets_sort %}
+                                    {% if current == 'priority' %}
+                                        <a href="?una_sort=-priority&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Priority" %} <i class="fas fa-sort-up"></i></a>
+                                    {% elif current == '-priority' %}
+                                        <a href="?una_sort=priority&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Priority" %} <i class="fas fa-sort-down"></i></a>
+                                    {% else %}
+                                        <a href="?una_sort=priority&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Priority" %} <i class="fas fa-sort"></i></a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% translate "Priority" %}
+                            {% endif %}
+                        </th>
+                        <th>
+                            {% if unassigned_tickets_sort %}
+                                {% with current=unassigned_tickets_sort %}
+                                    {% if current == 'queue' %}
+                                        <a href="?una_sort=-queue&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Queue" %} <i class="fas fa-sort-up"></i></a>
+                                    {% elif current == '-queue' %}
+                                        <a href="?una_sort=queue&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Queue" %} <i class="fas fa-sort-down"></i></a>
+                                    {% else %}
+                                        <a href="?una_sort=queue&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Queue" %} <i class="fas fa-sort"></i></a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% translate "Queue" %}
+                            {% endif %}
+                        </th>
+                        <th>
+                            {% if unassigned_tickets_sort %}
+                                {% with current=unassigned_tickets_sort %}
+                                    {% if current == 'created' %}
+                                        <a href="?una_sort=-created&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Created" %} <i class="fas fa-sort-up"></i></a>
+                                    {% elif current == '-created' %}
+                                        <a href="?una_sort=created&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Created" %} <i class="fas fa-sort-down"></i></a>
+                                    {% else %}
+                                        <a href="?una_sort=created&{{ page_var }}=1#unassigned-table" class="text-body">{% translate "Created" %} <i class="fas fa-sort"></i></a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% translate "Created" %}
+                            {% endif %}
+                        </th>
+                        <th>{% translate "Actions" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in unassigned_tickets %}
+                        <tr class="{{ ticket.get_priority_css_class }}">
+                            <td class="tickettitle"><a class="fw-medium" href='{{ ticket.get_absolute_url }}'><span class="text-body-secondary me-1">#{{ ticket.id }}</span>{{ ticket.title }}</a></td>
+                            <td>
+                                {% with klass=ticket.get_priority_badge_class|default:"secondary" %}
+                                    <span class="badge rounded-pill text-{{ klass }}-emphasis bg-{{ klass }}-subtle border border-{{ klass }}-subtle">{{ ticket.priority }}</span>
+                                {% endwith %}
+                            </td>
+                            <td><span class="badge bg-body-tertiary text-body-secondary border">{{ ticket.queue }}</span></td>
+                            <td><span class="small text-body-secondary" title='{{ ticket.created|date:"DATETIME_FORMAT" }}'>{{ ticket.created|naturaltime }}</span></td>
+                            <td class="text-center">
+                                <div class="d-inline-flex gap-1">
+                                    <a href='{{ ticket.get_absolute_url }}?take' class='btn btn-primary btn-sm'><i class="fas fa-hand-paper me-1"></i>{% translate "Take" %}</a>
+                                    <a href='{% url 'helpdesk:delete' ticket.id %}?next=dashboard' class='btn btn-outline-danger btn-sm'><i class="fas fa-trash me-1"></i>{% translate "Delete" %}</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan='6' class="text-body-secondary py-4 text-center">{% translate "There are no unassigned tickets." %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <!-- /.table-responsive -->
+        {% if unassigned_tickets.has_other_pages %}
+            <nav class="px-3 py-2 border-top" aria-label="Pagination">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    <!-- if we aren't on page one, go back to start and go back one controls -->
+                    {% if unassigned_tickets.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}=1{% if unassigned_tickets_sort %}&una_sort={{ unassigned_tickets_sort }}{% endif %}#unassigned-table">&laquo;&laquo;</a></li>
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ unassigned_tickets.previous_page_number }}{% if unassigned_tickets_sort %}&una_sort={{ unassigned_tickets_sort }}{% endif %}#unassigned-table">&laquo;</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">&laquo;&laquo;</span></li>
+                        <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                    {% endif %}
+                    <!-- other pages, set thresh to the number to show before and after active -->
+                    {% with 5 as thresh %}
+                        {% for i in unassigned_tickets.paginator.page_range %}
+                            {% if unassigned_tickets.number == i %}
+                                <li class="page-item active"><span class="page-link">{{ i }} <span class="visually-hidden">(current)</span></span></li>
+                            {% elif i <= unassigned_tickets.number|add:5 and i >= unassigned_tickets.number|add:-5 %}
+                                <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ i }}{% if unassigned_tickets_sort %}&una_sort={{ unassigned_tickets_sort }}{% endif %}#unassigned-table">{{ i }}</a></li>
+                            {% endif %}
+                        {% endfor %}
+                    {% endwith %}
+                    <!-- if we aren't on the last page, go forward one and go to end controls -->
+                    {% if unassigned_tickets.has_next %}
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ unassigned_tickets.next_page_number }}{% if unassigned_tickets_sort %}&una_sort={{ unassigned_tickets_sort }}{% endif %}#unassigned-table">&raquo;</a></li>
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ unassigned_tickets.paginator.num_pages }}{% if unassigned_tickets_sort %}&una_sort={{ unassigned_tickets_sort }}{% endif %}#unassigned-table">&raquo;&raquo;</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                        <li class="page-item disabled"><span class="page-link">&raquo;&raquo;</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+    <div class="card-footer small text-body-secondary bg-transparent">Listing {{ unassigned_tickets|length }} ticket(s).</div>
+</div>
+
+{% for kbitem in kbitems %}
+    {% if kbitem.unassigned_tickets %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-table text-primary me-2"></i>
+                {% translate "KBItem:" %} {{kbitem.title}} {% translate "Team:" %} {{kbitem.get_team.name}} {% translate "(pick up a ticket if you start to work on it)" %}
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>{% translate "Ticket" %}</th>
+                                <th>{% translate "Priority" %}</th>
+                                <th>{% translate "Queue" %}</th>
+                                <th>{% translate "Created" %}</th>
+                                <th>{% translate "Actions" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in kbitem.unassigned_tickets %}
+                                <tr class="{{ ticket.get_priority_css_class }}">
+                                    <td class="tickettitle"><a class="fw-medium" href='{{ ticket.get_absolute_url }}'><span class="text-body-secondary me-1">#{{ ticket.id }}</span>{{ ticket.title }}</a></td>
+                                    <td>
+                                        {% with klass=ticket.get_priority_badge_class|default:"secondary" %}
+                                            <span class="badge rounded-pill text-{{ klass }}-emphasis bg-{{ klass }}-subtle border border-{{ klass }}-subtle">{{ ticket.priority }}</span>
+                                        {% endwith %}
+                                    </td>
+                                    <td><span class="badge bg-body-tertiary text-body-secondary border">{{ ticket.queue }}</span></td>
+                                    <td><span class="small text-body-secondary" title='{{ ticket.created|date:"DATETIME_FORMAT" }}'>{{ ticket.created|naturaltime }}</span></td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href='{{ ticket.get_absolute_url }}?take' class='btn btn-primary btn-sm'><i class="fas fa-hand-paper me-1"></i>{% translate "Take" %}</a>
+                                            <a href='{% url 'helpdesk:delete' ticket.id %}?next=dashboard' class='btn btn-outline-danger btn-sm'><i class="fas fa-trash me-1"></i>{% translate "Delete" %}</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan='6' class="text-body-secondary py-4 text-center">{% translate "There are no unassigned tickets." %}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer small text-body-secondary bg-transparent">Listing {{ kbitem.unassigned_tickets|length }} ticket(s).</div>
+        </div>
+    {% endif %}
+{% endfor %}

@@ -1,0 +1,27 @@
+{% load i18n %}
+
+<!-- Icon Cards -->
+<div class="row g-3">
+  {% for entry in basic_ticket_stats.open_ticket_stats %}
+    <div class="col-xl-3 col-sm-6">
+      <div class="card hd-stat-card h-100">
+        <div class="card-body d-flex flex-column justify-content-between">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+            <div>
+              <div class="text-body-secondary small fw-medium mb-1">{{ entry.0 }}</div>
+              <div class="fs-2 fw-bold hd-stat-value lh-1">{{ entry.1 }}</div>
+            </div>
+            <div class="hd-stat-icon bg-{{ entry.2 }}-subtle text-{{ entry.2 }}-emphasis border border-{{ entry.2 }}-subtle">
+              <i class="fas fa-fw fa-ticket-alt"></i>
+            </div>
+          </div>
+          <a class="small fw-medium link-{{ entry.2 }} text-decoration-none d-inline-flex align-items-center justify-content-between pt-2 border-top"
+             href="{% if entry.1 > 0 %}{% url 'helpdesk:list' %}?{{ entry.3 }}{% else %}#{% endif %}">
+            <span>{% if entry.1 > 0 %}{% translate "View Tickets" %}{% else %}{% translate "No tickets in this range" %}{% endif %}</span>
+            <i class="fas fa-angle-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>

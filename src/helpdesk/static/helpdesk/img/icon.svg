@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="hd-brand-grad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#7c3aed" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#hd-brand-grad)" />
+  <path
+    d="M15 22a9 9 0 0 1 18 0v4.5a3.5 3.5 0 0 1-3.5 3.5H28a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 28 22h2.8a7 7 0 0 0-13.6 0H20a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 20 30h-1.5A3.5 3.5 0 0 1 15 26.5V22Z"
+    fill="#ffffff" />
+  <path
+    d="M31.5 29.5c0 3.04-2.46 5.5-5.5 5.5h-2.5"
+    stroke="#ffffff"
+    stroke-width="2.4"
+    stroke-linecap="round" />
+  <circle cx="22.5" cy="35" r="2" fill="#c7d2fe" />
+</svg>

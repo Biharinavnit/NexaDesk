@@ -1,0 +1,157 @@
+{% load i18n humanize %}
+<!-- DataTables Example -->
+<div class="card mb-4" id="ticket-table-{{ page_var }}">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <div>
+            <i class="fas fa-table text-primary me-2"></i>
+            {% if ticket_list_caption %}{{ ticket_list_caption }}{% else %}{% translate "Your Tickets" %}{% endif %}
+        </div>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">{{ ticket_list|length }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>
+                            {% if current_sort and sort_param %}
+                                {% with current=current_sort %}
+                                    {% if current == 'id' %}
+                                        <a href="?{{ sort_param }}=-id&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Ticket" %} <i class="fas fa-sort-up"></i></a>
+                                    {% elif current == '-id' %}
+                                        <a href="?{{ sort_param }}=id&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Ticket" %} <i class="fas fa-sort-down"></i></a>
+                                    {% else %}
+                                        <a href="?{{ sort_param }}=id&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Ticket" %} <i class="fas fa-sort"></i></a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% translate "Ticket" %}
+                            {% endif %}
+                        </th>
+                        <th>
+                            {% if current_sort and sort_param %}
+                                {% with current=current_sort %}
+                                    {% if current == 'priority' %}
+                                        <a href="?{{ sort_param }}=-priority&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Priority" %} <i class="fas fa-sort-up"></i></a>
+                                    {% elif current == '-priority' %}
+                                        <a href="?{{ sort_param }}=priority&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Priority" %} <i class="fas fa-sort-down"></i></a>
+                                    {% else %}
+                                        <a href="?{{ sort_param }}=priority&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Priority" %} <i class="fas fa-sort"></i></a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% translate "Priority" %}
+                            {% endif %}
+                        </th>
+                        <th>
+                            {% if current_sort and sort_param %}
+                                {% with current=current_sort %}
+                                    {% if current == 'queue' %}
+                                        <a href="?{{ sort_param }}=-queue&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Queue" %} <i class="fas fa-sort-up"></i></a>
+                                    {% elif current == '-queue' %}
+                                        <a href="?{{ sort_param }}=queue&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Queue" %} <i class="fas fa-sort-down"></i></a>
+                                    {% else %}
+                                        <a href="?{{ sort_param }}=queue&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Queue" %} <i class="fas fa-sort"></i></a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% translate "Queue" %}
+                            {% endif %}
+                        </th>
+                        <th>
+                            {% if current_sort and sort_param %}
+                                {% with current=current_sort %}
+                                    {% if current == 'status' %}
+                                        <a href="?{{ sort_param }}=-status&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Status" %} <i class="fas fa-sort-up"></i></a>
+                                    {% elif current == '-status' %}
+                                        <a href="?{{ sort_param }}=status&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Status" %} <i class="fas fa-sort-down"></i></a>
+                                    {% else %}
+                                        <a href="?{{ sort_param }}=status&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Status" %} <i class="fas fa-sort"></i></a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% translate "Status" %}
+                            {% endif %}
+                        </th>
+                        <th>
+                            {% if current_sort and sort_param %}
+                                {% with current=current_sort %}
+                                    {% if current == 'modified' %}
+                                        <a href="?{{ sort_param }}=-modified&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Last Update" %} <i class="fas fa-sort-up"></i></a>
+                                    {% elif current == '-modified' %}
+                                        <a href="?{{ sort_param }}=modified&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Last Update" %} <i class="fas fa-sort-down"></i></a>
+                                    {% else %}
+                                        <a href="?{{ sort_param }}=modified&{{ page_var }}=1#ticket-table-{{ page_var }}" class="text-body">{% translate "Last Update" %} <i class="fas fa-sort"></i></a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% translate "Last Update" %}
+                            {% endif %}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in ticket_list %}
+                        <tr class="{{ ticket.get_priority_css_class }}">
+                            <td class="tickettitle"><a class="fw-medium" href="{{ ticket.get_absolute_url }}"><span class="text-body-secondary me-1">#{{ ticket.id }}</span>{{ ticket.title }}</a></td>
+                            <td>
+                                {% with klass=ticket.get_priority_badge_class|default:"secondary" %}
+                                    <span class="badge rounded-pill text-{{ klass }}-emphasis bg-{{ klass }}-subtle border border-{{ klass }}-subtle">{{ ticket.priority }}</span>
+                                {% endwith %}
+                            </td>
+                            <td><span class="badge bg-body-tertiary text-body-secondary border">{{ ticket.queue }}</span></td>
+                            <td>
+                                {% with sklass=ticket.get_status_badge_class|default:"secondary" %}
+                                    <span class="badge rounded-pill text-{{ sklass }}-emphasis bg-{{ sklass }}-subtle">{{ ticket.get_status }}</span>
+                                {% endwith %}
+                            </td>
+                            <td><span class="small text-body-secondary" title='{{ ticket.modified|date:"DATETIME_FORMAT" }}'>{{ ticket.modified|naturaltime }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            {% if ticket_list_empty_message %}
+                                <td colspan='6' class="text-body-secondary py-4 text-center">{{ ticket_list_empty_message }}</td>
+                            {% else %}
+                                <td colspan='6' class="text-body-secondary py-4 text-center">{% translate "You do not have any pending tickets." %}</td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <!-- /.table-responsive -->
+        {% if ticket_list.has_other_pages %}
+            <nav class="px-3 py-2 border-top" aria-label="Pagination">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    <!-- if we aren't on page one, go back to start and go back one controls -->
+                    {% if ticket_list.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}=1{% if current_sort and sort_param %}&{{ sort_param }}={{ current_sort }}{% endif %}#ticket-table-{{ page_var }}">&laquo;&laquo;</a></li>
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ ticket_list.previous_page_number }}{% if current_sort and sort_param %}&{{ sort_param }}={{ current_sort }}{% endif %}#ticket-table-{{ page_var }}">&laquo;</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">&laquo;&laquo;</span></li>
+                        <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                    {% endif %}
+                    <!-- other pages, set thresh to the number to show before and after active -->
+                    {% with 5 as thresh %}
+                        {% for i in ticket_list.paginator.page_range %}
+                            {% if ticket_list.number == i %}
+                                <li class="page-item active"><span class="page-link">{{ i }} <span class="visually-hidden">(current)</span></span></li>
+                            {% elif i <= ticket_list.number|add:5 and i >= ticket_list.number|add:-5 %}
+                                <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ i }}{% if current_sort and sort_param %}&{{ sort_param }}={{ current_sort }}{% endif %}#ticket-table-{{ page_var }}">{{ i }}</a></li>
+                            {% endif %}
+                        {% endfor %}
+                    {% endwith %}
+                    <!-- if we aren't on the last page, go forward one and go to end controls -->
+                    {% if ticket_list.has_next %}
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ ticket_list.next_page_number }}{% if current_sort and sort_param %}&{{ sort_param }}={{ current_sort }}{% endif %}#ticket-table-{{ page_var }}">&raquo;</a></li>
+                        <li class="page-item"><a class="page-link" href="?{{ page_var }}={{ ticket_list.paginator.num_pages }}{% if current_sort and sort_param %}&{{ sort_param }}={{ current_sort }}{% endif %}#ticket-table-{{ page_var }}">&raquo;&raquo;</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                        <li class="page-item disabled"><span class="page-link">&raquo;&raquo;</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+    <div class="card-footer small text-body-secondary bg-transparent">Listing {{ ticket_list|length }} ticket(s).</div>
+</div>

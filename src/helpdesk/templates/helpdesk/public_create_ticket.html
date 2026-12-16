@@ -1,0 +1,28 @@
+{% extends "helpdesk/public_base.html" %}
+
+{% load i18n %}
+
+{% block helpdesk_title %}
+  {% translate "Create Ticket" %}
+{% endblock helpdesk_title %}
+
+
+{% block helpdesk_body %}
+  <div class="row py-3">
+    <div class="col-12 col-md-8 col-lg-6 col-xl-5 mx-auto">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0 fw-semibold">{% translate "Submit a Ticket" %}</h5>
+        </div>
+        <div class="card-body p-4">
+          {% include "helpdesk/public_create_ticket_base.html" %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+{% endblock helpdesk_body %}
+
+{% block helpdesk_js %}
+  {{ form.media.js }}
+{% endblock helpdesk_js %}
