@@ -184,7 +184,7 @@ ISSUES = {
             "Granted the missing queue permission to the agent.",
         ),
         (
-            "Upgrade to the latest django-helpdesk release",
+            "Upgrade to the latest NexaDesk release",
             "Plan the upgrade of our helpdesk to the latest release.",
             (
                 "Upgraded on staging, ran migrations, checked e-mail import, then "

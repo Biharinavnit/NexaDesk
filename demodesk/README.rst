@@ -1,8 +1,8 @@
-django-helpdesk Demo Project
-============================
+NexaDesk Demo Project
+=====================
 
 This folder contains a demo Django project that
-illustrates a simple django-helpdesk installation
+illustrates a simple NexaDesk installation
 with common settings.
 
 This project is *NOT* production ready, but can be
@@ -10,21 +10,21 @@ used as a template to get started.
 
 In particular, this should be useful for testing
 purposes and for those that want to contribute
-to development of django-helpdesk. For more information
-on contributing, see the CONTRIBUTING.rst file
-in the top level of the django-helpdesk directory.
+to development of NexaDesk. For more information
+on contributing, see the README.md file
+in the top level of the NexaDesk directory.
 
 Running the demo
 ----------------
 
 While not recommended, the simplest way to get
-started is to simply install django-helpdesk
+started is to simply install NexaDesk
 to your system python package directory.
 Ideally, you'd use a virtualenv instead
 (see below for details).
 
 To use your system directory, from the top-level
-django-helpdesk directory, simply run::
+NexaDesk directory, simply run::
 
     make rundemo
 
@@ -32,7 +32,7 @@ Once the console gives a prompt that the HTTP
 server is listening, open your web browser
 and navigate to http://localhost:8080
 
-You should see the django-helpdesk public web portal!
+You should see the NexaDesk public web portal!
 
 If you shut down the server, you can't immediately
 re-run the demo because the make commands would
@@ -63,7 +63,7 @@ The folder:
     demodesk/media/helpdesk/attachments
 
 comes pre-populated with a couple of attachments,
-to demo how django-helpdesk deals with attachments.
+to demo how NexaDesk deals with attachments.
 You can look in this folder to see the raw data.
 You can also create a different folder for this
 and update settings.py, but note that this will

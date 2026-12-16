@@ -2,7 +2,7 @@
 # demodesk/render.yaml when creating it on Render.
 services:
   - type: web
-    name: django-helpdesk-demo
+    name: nexadesk-demo
     runtime: python
     plan: free
     region: frankfurt
